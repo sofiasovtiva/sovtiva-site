@@ -16,6 +16,8 @@
   const solutionCode = partnerMatch ? partnerMatch[2] : '';
   const solutionLabel = solutionCode.replace(/-/g, ' ');
   const partnerContext = document.getElementById('review-partner-context');
+  const enterpriseRoute = ['enterprise-ai-en', 'enterprise-ai-es', 'seo-agents-business', 'seo-agentes-empresas', 'home-enterprise-ai'].includes(source);
+  const enterpriseSubject = 'Sovtiva enterprise AI inquiry | ' + source;
   const directServiceRoutes = {
     'solutions-ai-consulting': { en: 'AI consulting and training', es: 'asesoría y capacitación en IA' },
     'solutions-websites': { en: 'website design and maintenance', es: 'diseño y mantenimiento web' },
@@ -32,7 +34,7 @@
     'produccion-reels-ia': { en: 'short-form video production', es: 'producción de videos cortos' },
     'ai-video-studio': { en: 'short-form video production', es: 'producción de videos cortos' }
   };
-  const directService = directServiceRoutes[source] || (source.startsWith('portfolio-') ? directServiceRoutes['solutions-websites'] : null);
+  const directService = enterpriseRoute ? null : (directServiceRoutes[source] || (source.startsWith('portfolio-') ? directServiceRoutes['solutions-websites'] : null));
   const directCategory = directService ? 'Sovtiva service: ' + directService.en : '';
   let directServiceOption = null;
   if (directService) {
@@ -42,6 +44,13 @@
     document.getElementById('review-category').value = directCategory;
     form.querySelector('input[name="_subject"]').value = 'Sovtiva service inquiry | ' + directService.en + ' | ' + source;
     partnerContext.hidden = false;
+  }
+  if (enterpriseRoute) {
+    document.getElementById('review-category').value = 'Find a technology specialist';
+    form.querySelector('input[name="_subject"]').value = enterpriseSubject;
+    partnerContext.hidden = false;
+    const organization = document.getElementById('review-organization');
+    if (organization) { organization.closest('.enterprise-organization').hidden = false; organization.disabled = false; organization.required = true; }
   }
   if (partnerMatch) {
     document.getElementById('review-partner').value = partnerName;
@@ -121,6 +130,43 @@
       ? 'Sovtiva recibe tu solicitud primero, valida el encaje y las condiciones de referido. Solo compartiremos tus datos con el especialista si tú lo autorizas.'
       : 'Sovtiva receives your request first, checks fit and referral eligibility, and asks your permission before sharing any details with the provider.';
   }
+  function translateEnterpriseContext() {
+    if (!enterpriseRoute) return;
+    const es = spanish();
+    document.getElementById('review-partner-kicker').textContent = es ? 'PROYECTO EMPRESARIAL / POR MEDIO DE SOVTIVA' : 'ENTERPRISE PROJECT / THROUGH SOVTIVA';
+    document.getElementById('review-partner-title').textContent = es ? 'Encuentra al especialista adecuado.' : 'Find the right implementation specialist.';
+    document.getElementById('review-partner-description').textContent = es ? 'Sovtiva evalúa el encaje y las condiciones de referido. Los especialistas independientes cotizan, contratan y ejecutan. Solo compartimos tus datos con tu autorización.' : 'Sovtiva assesses fit and referral eligibility. Independent specialists quote, contract and deliver. We share your details only with your permission.';
+    document.getElementById('review-title').textContent = es ? 'Hablemos de tu proyecto empresarial de IA.' : 'Tell us about your enterprise AI project.';
+    document.querySelector('.review-lede').textContent = es ? 'Describe el proceso, los sistemas actuales y el resultado que buscas. Evaluaremos si conviene una presentación a un especialista independiente.' : 'Describe the process, your current systems and the outcome you want. We will assess whether an independent specialist introduction makes sense.';
+    document.querySelector('.review-card h2').textContent = es ? 'Cuéntanos sobre tu proyecto.' : 'Tell us about your project.';
+    document.querySelector('.review-card h2 + p').textContent = es ? 'No compartas datos confidenciales, credenciales ni archivos de clientes.' : 'Please do not share confidential data, credentials or customer files.';
+    document.querySelector('label[for="review-organization"]').textContent = es ? 'Organización' : 'Organization';
+    document.getElementById('review-organization').placeholder = es ? 'Nombre de tu empresa' : 'Company name';
+    document.querySelector('label[for="review-email"]').textContent = es ? 'Correo empresarial' : 'Business email';
+    document.querySelector('label[for="review-task"]').textContent = es ? '¿Qué proceso quieres mejorar?' : 'Which workflow needs improvement?';
+    document.getElementById('review-task').placeholder = es ? 'Proceso, sistemas, resultado, país y plazo aproximado. No incluyas datos confidenciales.' : 'Process, systems, intended outcome, country and approximate timing. No confidential information.';
+    const facts = document.querySelectorAll('.review-facts li');
+    [es ? 'La consulta inicial no tiene costo.' : 'There is no charge for the initial inquiry.', es ? 'Los especialistas preparan sus propias propuestas.' : 'Independent specialists provide their own proposals.', es ? 'El encaje depende de los requisitos y la disponibilidad.' : 'Fit depends on project requirements and availability.'].forEach((v,i)=>{ if(facts[i]) facts[i].textContent=v; });
+    submitButton.textContent = es ? 'Enviar mi consulta →' : 'Send my project inquiry →';
+    const steps = es ? [
+      ['01 / PROYECTO','Describe el proceso.','Indica qué resultado buscas y qué sistemas intervienen.'],
+      ['02 / ENCAJE','Evaluamos los requisitos.','Revisamos si un especialista independiente puede ser adecuado.'],
+      ['03 / PRESENTACIÓN','Tú decides.','Con tu permiso, verificamos las condiciones de referido antes de presentar el proyecto.']
+    ] : [
+      ['01 / PROJECT','Describe the workflow.','Tell us the outcome and which systems are involved.'],
+      ['02 / FIT','We assess requirements.','We evaluate whether a relevant independent specialist may fit.'],
+      ['03 / INTRODUCTION','You decide.','With your permission, we confirm referral conditions before introducing the project.']
+    ];
+    document.querySelectorAll('.review-steps .review-step').forEach((step,i)=>{ if(steps[i]) { step.querySelector('span').textContent=steps[i][0]; step.querySelector('h3').textContent=steps[i][1]; step.querySelector('p').textContent=steps[i][2]; } });
+    const truth = document.querySelector('.review-truth-grid > div');
+    if (truth) {
+      const paragraphs = truth.querySelectorAll('p');
+      if (paragraphs[0]) paragraphs[0].textContent = es ? 'Sovtiva no ejecuta directamente estos proyectos. Cada especialista independiente define el alcance, contrata y presta sus propios servicios.' : 'Sovtiva does not directly deliver these projects. Each independent specialist scopes, contracts and delivers its own services.';
+      if (paragraphs[1]) paragraphs[1].textContent = es ? 'Sovtiva puede recibir una compensación si una presentación cumple las condiciones de referido. No garantizamos disponibilidad, precio ni resultado.' : 'Sovtiva may receive compensation when a qualifying introduction meets the applicable referral terms. Availability, price and results are not guaranteed.';
+    }
+  }
+  document.addEventListener('sovtiva:language', translateEnterpriseContext);
+  if (enterpriseRoute) translateEnterpriseContext();
   document.addEventListener('sovtiva:language', translatePartnerContext);
   if (partnerMatch) translatePartnerContext();
   document.addEventListener('sovtiva:language', translateDirectService);
@@ -132,17 +178,18 @@
     const email = document.getElementById('review-email').value.trim();
     const category = document.getElementById('review-category').value;
     const task = document.getElementById('review-task').value.trim();
-    const subject = directService
+    const organization = enterpriseRoute ? document.getElementById('review-organization')?.value.trim() : '';
+    const subject = enterpriseRoute ? enterpriseSubject : directService
       ? (spanish() ? 'Consulta de servicio | Sovtiva | ' + directService.es : 'Service inquiry | Sovtiva | ' + directService.en)
       : (spanish() ? 'Diagnóstico gratuito de IA | Sovtiva' : 'Free AI Leverage Review | Sovtiva');
     const body = (spanish() ? [
       'Hola, Sofía:', '', directService ? 'Quisiera consultar un proyecto de ' + directService.es + '.' : 'Me gustaría revisar una tarea que podríamos simplificar.', '',
-      `Nombre: ${name}`, `Correo: ${email}`, `Tipo de trabajo: ${category}`, '',
+      `Nombre: ${name}`, `Correo: ${email}`, ...(enterpriseRoute ? [`Organización: ${organization}`] : []), `Tipo de trabajo: ${category}`, '',
       directService ? 'Lo que necesito:' : 'Así funciona hoy:', task, '',
       `Origen en el sitio: ${source}`, ...(partnerMatch ? [`Especialista: ${partnerName}`, `Solución solicitada: ${solutionLabel}`] : []), '', '¡Gracias!'
     ] : [
       'Hi Sofia,', '', directService ? 'I would like to discuss ' + directService.en + '.' : "I'd like a free first look at a workflow.", '',
-      `Name: ${name}`, `Email: ${email}`, `Type of work: ${category}`, '',
+      `Name: ${name}`, `Email: ${email}`, ...(enterpriseRoute ? [`Organization: ${organization}`] : []), `Type of work: ${category}`, '',
       directService ? 'What I need:' : 'What happens now:', task, '',
       `Website source: ${source}`, ...(partnerMatch ? [`Delivery partner: ${partnerName}`, `Requested solution: ${solutionLabel}`] : []), '', 'Thanks!'
     ]).join('\n');
@@ -181,6 +228,10 @@
         document.getElementById('review-category').value = 'Find a technology specialist';
         form.querySelector('input[name="_subject"]').value = 'Sovtiva specialist inquiry | ' + partnerName + ' | ' + source;
       }
+      if (enterpriseRoute) {
+        document.getElementById('review-category').value = 'Find a technology specialist';
+        form.querySelector('input[name="_subject"]').value = enterpriseSubject;
+      }
       if (directService) {
         document.getElementById('review-category').value = directCategory;
         form.querySelector('input[name="_subject"]').value = 'Sovtiva service inquiry | ' + directService.en + ' | ' + source;
@@ -192,7 +243,7 @@
           method: 'formspree',
           form_id: 'ai_review',
           inquiry_source: source,
-          inquiry_type: directService ? 'direct_service' : (partnerMatch ? 'partner_referral' : 'general')
+          inquiry_type: enterpriseRoute ? 'enterprise_partner_inquiry' : (directService ? 'direct_service' : (partnerMatch ? 'partner_referral' : 'general'))
         });
       }
     } catch (error) {

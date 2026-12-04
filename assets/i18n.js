@@ -7,6 +7,27 @@
   // Editorial polish for short fragments, brand names and prominent conversion copy.
   // Literal source keys override the automated translation dictionary.
   const priorityOverrides = { en: {
+    "Explore Sovtiva's enterprise technology referral relationships with Forcoda and Pureblue.ai. Independent specialists, project qualification and consent-based introductions.": "Conoce las relaciones de referido de Sovtiva con Forcoda y Pureblue.ai. Especialistas independientes, evaluación del proyecto y presentaciones con consentimiento.",
+    "For enterprise software and AI projects, Sovtiva helps clarify your requirements and assess independent specialists before arranging an introduction.": "Para proyectos empresariales de software e IA, Sovtiva ayuda a aclarar tus requisitos y evaluar especialistas independientes antes de coordinar una presentación.",
+    "Explore the HVAC workflow guide ↗": "Explora la guía de procesos HVAC ↗",
+    "Explore enterprise specialist solutions →": "Explora soluciones con especialistas empresariales →",
+    "Read our archived specialist research and buying guides ↗": "Consulta nuestras investigaciones y guías de compra de archivo ↗",
+    "Describe the outcome you need. We'll assess whether an independent specialist is a suitable fit.": "Describe el resultado que necesitas. Evaluaremos si un especialista independiente encaja con tu proyecto.",
+    "We assess whether an independent specialist is suitable for your enterprise project. Provider acceptance is subject to confirmation.": "Evaluamos si un especialista independiente es adecuado para tu proyecto empresarial. La aceptación del proveedor debe confirmarse.",
+    "For these introductions, the independent specialist scopes, prices, contracts and delivers its own work. Sovtiva helps qualify the project and coordinate the introduction.": "En estas presentaciones, el especialista independiente define el alcance, cotiza, contrata y ejecuta su propio trabajo. Sovtiva ayuda a evaluar el proyecto y coordinar la presentación.",
+    "Explore custom software partners": "Explora especialistas en software a medida",
+    "Need enterprise custom software, AI workflows or systems integration? Sovtiva helps clarify the project and assess independent implementation specialists.": "¿Necesitas software empresarial a medida, procesos con IA o integración de sistemas? Sovtiva ayuda a definir el proyecto y evaluar especialistas independientes.",
+    "Qualify enterprise software, integration and AI workflow projects for consent-based introductions to independent specialists.": "Evaluación de proyectos empresariales de software, integración e IA para presentaciones autorizadas a especialistas independientes.",
+    "Custom software specialist introduction": "Presentación a especialistas en software a medida",
+    "Sovtiva helps clarify the project and assess which independent specialist could be a fit.": "Sovtiva ayuda a definir el proyecto y evaluar qué especialista independiente podría ser adecuado.",
+    "Tell us which process needs to improve and the systems involved. We'll start with an initial inquiry.": "Cuéntanos qué proceso necesita mejorar y qué sistemas intervienen. Empezaremos con una consulta inicial.",
+    "A specialist can assess whether configuration, integration, scripting, AI or a custom application fits your systems and requirements.": "Un especialista puede evaluar si la configuración, integración, programación, IA o una aplicación a medida encaja con tus sistemas y requisitos.",
+    "Sovtiva helps qualify your enterprise project and may coordinate an introduction to an independent specialist. The specialist is responsible for its own scope, proposal and delivery.": "Sovtiva ayuda a evaluar tu proyecto empresarial y puede coordinar una presentación a un especialista independiente. El especialista es responsable de su alcance, propuesta y ejecución.",
+    "Independent specialists provide their own proposals, pricing, contracts and delivery terms.": "Los especialistas independientes presentan sus propias propuestas, precios, contratos y condiciones de ejecución.",
+    "The independent specialist is responsible for implementation. Sovtiva assesses fit and coordinates introductions with your consent.": "El especialista independiente es responsable de la implementación. Sovtiva evalúa el encaje y coordina presentaciones con tu consentimiento.",
+    "The specialist determines scope, pricing and timelines after reviewing your requirements. An initial inquiry does not commit you to a project.": "El especialista define el alcance, precio y calendario después de revisar tus requisitos. La consulta inicial no te compromete a contratar un proyecto.",
+    "Discuss your project →": "Cuéntanos sobre tu proyecto →",
+    "Explore enterprise automation": "Explora la automatización empresarial",
     // Enterprise AI positioning — 2026-12-04.
     "Enterprise AI Implementation Partners & Workflow Automation | Sovtiva": "Socios para implementar IA en empresas | Sovtiva",
     "Find an independent specialist for enterprise AI implementation, systems integration and workflow automation. Sovtiva helps qualify your project and coordinate a permission-based introduction.": "Encuentra un especialista independiente para implementar IA, integrar sistemas y automatizar procesos empresariales. Sovtiva ayuda a definir tu proyecto y coordinar una presentación autorizada.",

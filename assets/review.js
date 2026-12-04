@@ -16,7 +16,7 @@
   const solutionCode = partnerMatch ? partnerMatch[2] : '';
   const solutionLabel = solutionCode.replace(/-/g, ' ');
   const partnerContext = document.getElementById('review-partner-context');
-  const enterpriseRoute = ['enterprise-ai-en', 'enterprise-ai-es', 'seo-agents-business', 'seo-agentes-empresas', 'home-enterprise-ai', 'enterprise-ai-solutions', 'enterprise-ai-integration', 'enterprise-ai-operations', 'enterprise-ai-crm', 'enterprise-ai-customer-ops', 'home-nav', 'home-hero', 'home-spotlight', 'home-bottom', 'solutions-nav', 'solutions-hero', 'solutions-bottom', 'partner-solutions-general'].includes(source);
+  const enterpriseRoute = ['enterprise-ai-en', 'enterprise-ai-es', 'seo-agents-business', 'seo-agentes-empresas', 'home-enterprise-ai', 'enterprise-ai-solutions', 'enterprise-ai-integration', 'enterprise-ai-operations', 'enterprise-ai-crm', 'enterprise-ai-customer-ops', 'home-nav', 'home-hero', 'home-spotlight', 'home-bottom', 'solutions-nav', 'solutions-hero', 'solutions-bottom', 'partner-solutions-general', 'workflow-lab'].includes(source);
   const enterpriseSubject = 'Sovtiva enterprise AI inquiry | ' + source;
   const directServiceRoutes = {
     'solutions-ai-consulting': { en: 'AI consulting and training', es: 'asesoría y capacitación en IA' },

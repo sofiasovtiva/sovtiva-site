@@ -1,0 +1,3 @@
+# Enterprise intelligence draft
+
+Ten static pages, four tools in EN/ES; source based on prototype v0.1. Uses existing site wordmark, styles and inquiry. No tracking code on tool pages while consent withdrawal and privacy notice remain unresolved; no tool input storage or transmission. Browser QA of integrated revision required; do not count prototype tests as integrated tests. Verify mobile/desktop, keyboard, bilingual language links, formulas and exports; check current privacy/consent and Formspree delivery separately. No deployment or indexing request from draft. Rollback by reverting feature commit. Default calculator values illustrative, scoring stages and weights proposed. No additional spend.

@@ -1,3 +1,5 @@
 # Enterprise intelligence draft
 
 Ten static pages, four tools in EN/ES; source based on prototype v0.1. Uses existing site wordmark, styles and inquiry. No tracking code on tool pages while consent withdrawal and privacy notice remain unresolved; no tool input storage or transmission. Browser QA of integrated revision required; do not count prototype tests as integrated tests. Verify mobile/desktop, keyboard, bilingual language links, formulas and exports; check current privacy/consent and Formspree delivery separately. No deployment or indexing request from draft. Rollback by reverting feature commit. Default calculator values illustrative, scoring stages and weights proposed. No additional spend.
+
+2026-12-05 integrated browser baseline: 169/170, only external font request failed; requests blocked in test. Remediation: new pages use a local-font fallback stylesheet snapshot without external imports; all ten source identifiers shortened to unique ei-* codes under the existing inquiry limit. Retest required. Existing site and privacy notice remain unchanged.

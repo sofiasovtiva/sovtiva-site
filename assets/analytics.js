@@ -121,8 +121,8 @@
       banner.setAttribute('aria-label', spanish ? 'Preferencias de analítica' : 'Analytics preferences');
       title.textContent = spanish ? 'Preferencias de analítica' : 'Analytics preferences';
       description.textContent = spanish
-        ? 'Google Analytics es opcional. Si aceptas, medirá visitas y solicitudes exitosas. No enviamos el contenido de formularios. Puedes cambiar tu decisión desde estas preferencias.'
-        : 'Google Analytics is optional. If allowed, it measures visits and successful inquiries. We do not send form contents. Change your choice at any time using these preferences.';
+        ? 'Google Analytics es opcional. Si aceptas, medirá visitas y solicitudes exitosas. No enviamos el contenido de formularios. Puedes cambiar tu decisión desde estas preferencias. Si vuelves a aceptar después de retirar tu permiso, la analítica se reanudará al cargar otra página.'
+        : 'Google Analytics is optional. If allowed, it measures visits and successful inquiries. We do not send form contents. Change your choice at any time using these preferences. If you opt in again after withdrawal, analytics resumes on the next page load.';
       yes.textContent = spanish ? 'Aceptar analítica' : 'Allow analytics';
       no.textContent = spanish ? 'Rechazar analítica' : 'Decline analytics';
       close.textContent = spanish ? 'Cerrar' : 'Close';
@@ -137,15 +137,14 @@
     yes.addEventListener('click', () => {
       rememberChoice('yes');
       dismiss();
-      if (loaded && window[disableKey]) { location.reload(); return; }
+      // Re-consent takes effect on the next page load after withdrawal.
+      if (loaded && window[disableKey]) return;
       enableAnalytics();
     });
     no.addEventListener('click', () => {
       rememberChoice('no');
-      const wasLoaded = loaded;
       stopAnalytics();
       dismiss();
-      if (wasLoaded) location.reload();
     });
     close.addEventListener('click', dismiss);
     banner.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); });
@@ -171,8 +170,8 @@
     window.addEventListener('storage', event => {
       if (event.key !== consentKey && event.key !== null) return;
       const next = storedChoice();
-      if (next === 'yes') { choice = next; if (loaded && window[disableKey]) location.reload(); else enableAnalytics(); }
-      else { const wasLoaded = loaded; stopAnalytics(); if (wasLoaded) location.reload(); }
+      if (next === 'yes') { choice = next; if (!loaded) enableAnalytics(); }
+      else stopAnalytics();
     });
     if (choice === 'yes') enableAnalytics();
     else if (choice !== 'no') askConsent();

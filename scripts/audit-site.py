@@ -118,8 +118,13 @@ for path, reader in parsed.items():
 try:
     sitemap = ElementTree.parse(ROOT / "sitemap.xml")
     entries = {loc.text for loc in sitemap.findall(".//{*}loc") if loc.text}
-    for path in pages:
-        if ORIGIN + path not in entries:
+    for path, reader in parsed.items():
+        robots = {token.strip().lower() for token in reader.meta.get("robots", "").split(",")}
+        indexed = ORIGIN + path in entries
+        if "noindex" in robots:
+            if indexed:
+                problems.append(f"{path}: noindex page listed in sitemap")
+        elif not indexed:
             problems.append(f"{path}: missing sitemap entry")
 except ElementTree.ParseError:
     problems.append("Invalid sitemap XML")

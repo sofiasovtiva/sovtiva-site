@@ -105,6 +105,9 @@
     banner.setAttribute('role', 'region');
     const title = document.createElement('strong');
     const description = document.createElement('p');
+    const privacy = document.createElement('a');
+    privacy.href = '/website-privacy/';
+    privacy.style.cssText = 'display:inline-block;color:#20586a;text-decoration:underline;margin:0 0 12px;';
     const actions = document.createElement('div');
     actions.className = 'actions';
     const yes = document.createElement('button');
@@ -123,6 +126,8 @@
       description.textContent = spanish
         ? 'Google Analytics es opcional. Si aceptas, medirá visitas y solicitudes exitosas. No enviamos el contenido de formularios. Puedes cambiar tu decisión desde estas preferencias. Si vuelves a aceptar después de retirar tu permiso, la analítica se reanudará al cargar otra página.'
         : 'Google Analytics is optional. If allowed, it measures visits and successful inquiries. We do not send form contents. Change your choice at any time using these preferences. If you opt in again after withdrawal, analytics resumes on the next page load.';
+      privacy.href = '/website-privacy/#' + (spanish ? 'es' : 'en');
+      privacy.textContent = spanish ? 'Aviso de privacidad del sitio' : 'Website privacy notice';
       yes.textContent = spanish ? 'Aceptar analítica' : 'Allow analytics';
       no.textContent = spanish ? 'Rechazar analítica' : 'Decline analytics';
       close.textContent = spanish ? 'Cerrar' : 'Close';
@@ -149,7 +154,7 @@
     close.addEventListener('click', dismiss);
     banner.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); });
     actions.append(yes, no, close);
-    banner.append(title, description, actions);
+    banner.append(title, description, privacy, actions);
     translateChoice();
     document.addEventListener('sovtiva:language', translateChoice);
     document.body.appendChild(banner);
@@ -162,11 +167,13 @@
     button.type = 'button';
     button.id = 'sovtiva-analytics-preferences';
     button.style.cssText = 'font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;padding:.5rem .75rem;cursor:pointer;margin:1rem;';
-    const translate = () => { button.textContent = currentLanguage() === 'es' ? 'Preferencias de analítica' : 'Analytics preferences'; };
+    const privacy = document.createElement('a');
+    privacy.style.cssText = 'display:inline-block;text-decoration:underline;margin:1rem;';
+    const translate = () => { const es = currentLanguage() === 'es'; button.textContent = es ? 'Preferencias de analítica' : 'Analytics preferences'; privacy.href = '/website-privacy/#' + (es ? 'es' : 'en'); privacy.textContent = es ? 'Aviso de privacidad' : 'Website privacy'; };
     translate();
     button.addEventListener('click', askConsent);
     document.addEventListener('sovtiva:language', translate);
-    (document.querySelector('footer') || document.body).appendChild(button);
+    (document.querySelector('footer') || document.body).append(privacy, button);
     window.addEventListener('storage', event => {
       if (event.key !== consentKey && event.key !== null) return;
       const next = storedChoice();

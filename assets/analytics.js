@@ -26,13 +26,15 @@
     // Preserve campaign attribution without sending arbitrary query parameters
     // (which may contain names, emails or other information) to Analytics.
     const publicUrl = new URL(window.location.href);
-    const campaignKeys = new Set(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'from']);
-    for (const key of [...publicUrl.searchParams.keys()]) {
-      const value = publicUrl.searchParams.get(key) || '';
-      if (!campaignKeys.has(key.toLowerCase()) || !/^[a-z0-9_-]{1,64}$/i.test(value) || /\d{7,}/.test(value)) {
-        publicUrl.searchParams.delete(key);
+    const campaignAllowlist = Object.fromEntries(Object.entries({"from":["ai-connectors-research","ai-discovery","ai-discovery-es","ai-search-audit","ai-search-visibility","ai-search-visibility-es","art-provenance","business-model-ai-economics","china-star50-ai-correction-2026","cinematic-video-research","claude-for-legal-artifacts-2026","conectores-ia-research-es","connectors-article","connectors-articulo-es","custom-software-bottom","custom-software-hero","custom-software-nav","design-diary-2026","design-diary-es-2026","direct","editorial-web-design-2026","ei-business-case-en","ei-business-case-es","ei-hub-en","ei-hub-es","ei-procurement-en","ei-procurement-es","ei-providers-en","ei-providers-es","ei-readiness-en","ei-readiness-es","enterprise-ai-crm","enterprise-ai-customer-ops","enterprise-ai-en","enterprise-ai-es","enterprise-ai-integration","enterprise-ai-operations","enterprise-ai-solutions","fable-viral-factcheck","four-open-source-design-video-repos-sovtiva-2026","google-genie-4-world-model-2026","google-suncatcher-gemma-4-space-2026","higgsfield-code-first-factcheck","home-enterprise-ai","hubspot-readiness-en-2026","hubspot-readiness-es-2026","instagram-api-meta-oficial-automatizacion-segura-2026","instagram-reels-guide","jean-phil-article","journal","journal-ai-automation-consultant","journal-automation-partners","journal-automatizacion-conciliacion-pagos","journal-automatizacion-ia-mexico","journal-automatizar-cotizaciones-whatsapp","journal-enterprise-ai-acceptance-en","journal-enterprise-ai-acceptance-es","journal-motion-design","journal-nav","journal-reading-room","journal-repair-or-rebuild-crm-integration","journal-what-sovtiva-does","microsoft-exchange-outage-2026","minimax-voice","mischief-1-neuron-derived-video-2026","motion-skills-investigation","muse-spark","nvidia-nemotron-3-5-transcribe-2026","open-source-research","opencode-free-models","original-instagram-reels-research-not-seven-viral-prompts-2026","oss-business-signals-2026-es","oss-content-distribution-2026-es","oss-customer-ops-crm-2026-es","oss-production-quality-2026-es","paid-views","paid-views-economics","paid-views-es","partner-forcoda-custom-web","partner-forcoda-custom-workflow","partner-forcoda-data-analytics","partner-forcoda-engineering-teams","partner-forcoda-enterprise-ai","partner-forcoda-enterprise-software","partner-forcoda-mobile-mvp","partner-forcoda-pilot-production","partner-forcoda-product-discovery","partner-forcoda-ux-ui","partner-match-bottom","partner-match-hero","partner-match-nav","partner-network-bottom","partner-network-nav","partner-network-workflow-review","partner-pureblue-accounting-ai","partner-pureblue-ai-website-chat","partner-pureblue-banking-ai","partner-pureblue-booked-introductions","partner-pureblue-hvac-dispatch","partner-pureblue-insurance-ai","partner-pureblue-it-helpdesk","partner-pureblue-logistics-ai","partner-pureblue-prospect-scoring","partner-pureblue-restaurant-ai","partner-pureblue-roofing-ops","partner-pureblue-solar-intelligence","partner-research","partner-series","portfolio-bottom","portfolio-footer","reddit-google-ai-search-traffic-2026","remotion-reel-editor","remotion-reel-editor-es","research","research-es","sam-altman-ram-cloud-local-ai-2026","seo-automatizacion-mx","seo-web-diseno-mx","seo-whatsapp-crm-en","seo-whatsapp-crm-es","simulon-reality-aware-rendering-2026","siri-ai-ios27","solutions-data","solutions-operations","solutions-revenue","sov-jnl-aic-20261106","sov-pbl-20261110-1","sov-pbl-20261110-2","sov-pbl-20261110-3","sov-pbl-20261110-4","sov-pbl-20261110-5","sovtiva-design-diary","sovtiva-design-diary-es","ssemble-es","ssemble-es-article","ssemble-research","tiktok_hub","uncensored-ai-local-vs-cloud-agents-reverse-engineering-2026","video-editor","video-research-series","website-design-research-2026","workflow-lab"],"utm_source":["facebook","tiktok"],"utm_medium":["organic_social"],"utm_campaign":["enterprise_acceptance_202612","research_wave05","sovtiva_tiktok_hub_202611"],"utm_content":["ai-search-visibility-2026","automate","automatizacion-ia-empresas-mexico","best-websites-design-systems-2026","connectors","consultant","crm-spreadsheet-workflow-automation","customer","en_checklist","es_checklist","genie4","higgsfield-mcp-tokyo-manhattan-singing-fact-check-2026","legal","microsoft-365-exchange-outage-november-12-2026","minimax-ai-voice-business-2026","mischief","nemotron","profit","ram","reddit","simulon","social","star50","suncatcher","voice","websites","when-to-automate-spreadsheets"]}).map(([key, values]) => [key, new Set(values)]));
+    const safeCampaign = new URLSearchParams();
+    for (const [key, value] of publicUrl.searchParams.entries()) {
+      const normalized = key.toLowerCase();
+      if (Object.hasOwn(campaignAllowlist, normalized) && campaignAllowlist[normalized].has(value) && !safeCampaign.has(normalized) && /^[a-z0-9_-]{1,100}$/i.test(value) ) {
+        safeCampaign.set(normalized, value);
       }
     }
+    publicUrl.search = safeCampaign.toString();
     publicUrl.hash = '';
     // Keep the referring website, but strip its query string and fragment.
     let safeReferrer = '';
@@ -42,7 +44,17 @@
     } catch (_) { /* An invalid referrer should not prevent the visit. */ }
 
     window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { if (choice === 'yes' && !window[disableKey]) window.dataLayer.push(arguments); };
+    const rawInquirySource = new URL(window.location.href).searchParams.get('from');
+    const safeInquirySource = rawInquirySource === null || rawInquirySource === '' ? 'direct' : campaignAllowlist.from.has(rawInquirySource) ? rawInquirySource.replace(/[^a-z0-9-]/gi, '').slice(0,45) || 'direct' : 'unattributed';
+    window.gtag = function () {
+      if (choice !== 'yes' || window[disableKey]) return;
+      if (arguments[0] === 'event' && arguments[1] === 'generate_lead') {
+        const payload = arguments[2] || {};
+        window.dataLayer.push(['event', 'generate_lead', {method:'formspree',form_id:'ai_review',inquiry_source: safeInquirySource === payload.inquiry_source ? safeInquirySource : 'unattributed',inquiry_type: payload.inquiry_type === 'partner_referral' && safeInquirySource !== 'unattributed' ? 'partner_referral' : 'enterprise_partner_inquiry'}]);
+        return;
+      }
+      window.dataLayer.push(arguments);
+    };
     window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
     window.gtag('js', new Date());
     window.gtag('config', measurementId, {

@@ -22,7 +22,7 @@
   <script src="/assets/analytics.js?v=20261205-consent-v2" defer></script>
 </head>
 <body>
-  <header class="topbar"><nav class="wrap nav" aria-label="Navegación principal"><a class="brand" href="/">sovtiva</a><div class="navlinks"><a href="/">Inicio</a><a href="/solutions/">Soluciones</a><a href="/partners/">Partners</a><a href="/journal/" aria-current="page">Journal</a><a class="btn" href="mailto:sofia.delgado@sovtiva.com?subject=Automatizaci%C3%B3n%20con%20IA%20%7C%20SOV-JNL-MX-20261106">Hablemos ↗</a></div></nav></header>
+  <header class="topbar"><nav class="wrap nav" aria-label="Navegación principal"><a class="brand" href="/">sovtiva</a><div class="navlinks"><a href="/">Inicio</a><a href="/solutions/">Soluciones</a><a href="/partners/">Partners</a><a href="/journal/" aria-current="page">Journal</a><a class="btn" href="/ai-review/?from=journal-automatizacion-ia-mexico&amp;lang=es">Hablemos ↗</a></div></nav></header>
   <main class="wrap"><article class="article">
     <a class="back" href="/journal/">← Volver al Journal</a>
     <div class="eyebrow" style="margin-top:48px">IA para negocios · México · 6 de noviembre de 2026</div>
@@ -59,6 +59,17 @@
     <p><strong>IA:</strong> los mensajes, documentos o solicitudes vienen en formatos distintos y hace falta interpretar información. Conviene conservar revisión humana donde un error importe.</p>
     <p><strong>Software a medida:</strong> el proceso exige usuarios, permisos, pantallas, conexiones o reglas que una herramienta existente no resuelve bien. Entonces se evalúa un desarrollo específico.</p>
 
+    <h2>Ejemplo: conectar el CRM con el ERP sin duplicar pedidos</h2>
+    <p>Imagina una empresa que recibe solicitudes de compra por correo. Ventas registra la oportunidad en el CRM y operaciones vuelve a capturar los datos en el ERP. El problema no es necesariamente la falta de IA, sino que el mismo pedido pasa por dos sistemas sin una referencia común.</p>
+    <ol>
+      <li><strong>Define qué sistema manda:</strong> el CRM conserva el seguimiento comercial; en este ejemplo, el ERP confirma clientes, productos y precios vigentes.</li>
+      <li><strong>Separa la interpretación de la ejecución:</strong> la IA puede extraer datos de un correo o documento, pero las reglas validan esos datos contra el ERP. Una persona revisa las excepciones y autoriza el alta del pedido.</li>
+      <li><strong>Evita duplicados:</strong> usa una referencia única de la solicitud y comprueba el resultado antes de repetir una operación. Si se pierde la respuesta del ERP, verifica si el pedido ya existe antes de intentar crearlo de nuevo.</li>
+      <li><strong>Limita los permisos:</strong> la integración solo debe consultar o modificar los registros necesarios. No necesita acceso a toda la información de clientes ni permiso para cambiar precios.</li>
+    </ol>
+    <p>Pide al proveedor que demuestre cuatro casos antes de aceptar el piloto: una solicitud válida, una solicitud repetida, una sin datos obligatorios y una interrupción del ERP. El resultado esperado es un solo pedido autorizado, excepciones visibles y una conciliación verificable entre ambos sistemas. Mide el tiempo de captura, el retrabajo y los pedidos duplicados frente a una muestra comparable del proceso actual.</p>
+    <p>Este flujo es ilustrativo, no un caso de cliente. Las capacidades dependen de las interfaces y permisos de tus sistemas. Para profundizar en los controles técnicos, consulta la documentación de <a href="https://learn.microsoft.com/en-us/power-apps/maker/data-platform/define-alternate-keys-reference-records">claves alternativas en Dataverse</a>, <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/retry">reintentos de operaciones</a> y <a href="https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/">autorización de acceso a registros de OWASP</a>. Son referencias, no una recomendación de plataforma.</p>
+
     <h2>Qué incluir en una solicitud de cotización</h2>
     <p>Envía los mismos requisitos a cada proveedor para poder comparar las propuestas. No compartas credenciales ni información confidencial en la primera consulta.</p>
     <div class="example"><h3>Formato breve para definir tu proyecto</h3><ul>
@@ -75,7 +86,7 @@
     <p>Confirma quién será titular de las cuentas, qué documentación y datos podrás recuperar al terminar el contrato y qué pruebas deben aprobarse antes de poner el sistema en producción. Consulta nuestros <a href="/journal/enterprise-ai-implementation-acceptance-criteria/es/">criterios de aceptación</a> para preparar esa evaluación.</p>
     <h2>¿Qué hace Sovtiva exactamente?</h2>
     <p>Sovtiva evalúa los requisitos de proyectos empresariales y el posible encaje con un especialista independiente. El proveedor define el alcance técnico, cotiza, contrata y ejecuta su propio trabajo. Sovtiva no ofrece implementación directa de estos proyectos.</p>
-    <p>Nuestra <a href="/partners/">red de especialistas</a> incluye relaciones de referido con Forcoda y Pureblue.ai. Confirmamos el encaje, la disponibilidad y las condiciones antes de una presentación. Solo compartimos tus datos con tu autorización. Sovtiva puede recibir compensación por referidos elegibles.</p>
+    <p>Nuestra <a href="/partners/">red de especialistas</a> incluye relaciones de referido con Forcoda y Pureblue.ai. Las nuevas presentaciones a Pureblue están temporalmente en pausa. Confirmamos el encaje, la disponibilidad y las condiciones de cualquier especialista antes de una presentación. Solo compartimos tus datos con tu autorización. Sovtiva puede recibir compensación por referidos elegibles.</p>
     <div class="editorial-disclosure"><strong>Transparencia:</strong> sovtiva puede recibir una comisión por referencias o transacciones que cumplan las condiciones aplicables. Los proveedores mencionados son negocios independientes; no presentamos su trabajo como nuestro ni garantizamos resultados de terceros.</div>
     <p>Si ya tienes un proceso definido, consulta las <a href="/servicios/agentes-ia-empresas/">opciones de implementación empresarial</a> o <a href="/ai-review/?from=journal-automatizacion-ia-mexico&amp;lang=es">envía una consulta empresarial a Sovtiva</a>.</p>
     <p><a href="/solutions/">Conoce las soluciones de sovtiva ↗</a> · <a href="/journal/ai-automation-partners-compared/">Cómo elegir un partner tecnológico ↗</a></p>

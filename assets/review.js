@@ -10,7 +10,8 @@
   const params = new URLSearchParams(location.search);
   const source = (params.get('from') || 'direct').replace(/[^a-z0-9-]/gi, '').slice(0,45) || 'direct';
   document.getElementById('review-source').value = source;
-  const partnerMatch = /^partner-(forcoda|pureblue)-([a-z0-9-]+)$/.exec(source);
+  // Preserve historical campaign attribution; only currently enabled partners receive named inquiries.
+  const partnerMatch = /^partner-(forcoda)-([a-z0-9-]+)$/.exec(source);
   const partnerNames = { forcoda: 'Forcoda', pureblue: 'Pureblue.ai' };
   const partnerName = partnerMatch ? partnerNames[partnerMatch[1]] : '';
   const solutionCode = partnerMatch ? partnerMatch[2] : '';
@@ -118,6 +119,7 @@
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
+    if (submitButton.disabled) return;
     if (!form.reportValidity()) return;
     fallback.hidden = true;
     status.hidden = false;
@@ -150,7 +152,7 @@
         form.querySelector('input[name="_subject"]').value = inquirySubject;
       }
       status.className = 'review-status review-status-success';
-      status.textContent = spanish() ? 'Listo. Recibimos tu solicitud en Sovtiva y te responderemos por correo.' : 'Got it. Your request has been sent to Sovtiva. We’ll reply by email.';
+      status.textContent = spanish() ? 'Tu solicitud se ha enviado. Si no recibes respuesta, usa el enlace de correo de abajo.' : 'Your request has been submitted. If you do not hear back, use the email link below.';
       if (typeof window.gtag === 'function') {
         window.gtag('event', 'generate_lead', {
           method: 'formspree',

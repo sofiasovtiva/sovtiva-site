@@ -30,3 +30,7 @@
 .sv-copy-es{display:none!important}html[lang="es"] .sv-copy-en{display:none!important}html[lang="es"] .sv-copy-es{display:revert!important}
 @media(max-width:760px){.sv-commercial .sv-wrap,.sv-steps .sv-grid{grid-template-columns:1fr}.sv-commercial .sv-wrap,.sv-steps .sv-wrap{width:calc(100% - 36px)}.sv-commercial h1{font-size:clamp(2.5rem,10vw,4.5rem)}}
 @media(prefers-reduced-motion:reduce){.sv-commercial *,.sv-steps *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Keep the main commercial action visible early on narrow screens. */
+.sv-commercial .sv-mobile-entry{display:none}
+@media(max-width:760px){.sv-commercial{padding:32px 0 46px}.sv-commercial .sv-kicker{margin-bottom:14px}.sv-commercial h1{font-size:clamp(2.35rem,8.8vw,3.65rem);margin-bottom:18px}.sv-commercial .sv-lede{margin-bottom:18px}.sv-commercial .sv-mobile-entry{display:inline-flex;background:#c5dce9;color:#10212b;border-color:#c5dce9;margin-bottom:6px}.sv-commercial .sv-secondary{margin-top:4px}.sv-commercial .sv-wrap{gap:22px}}

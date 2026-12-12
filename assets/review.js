@@ -8,20 +8,29 @@
   if (!form || !status || !fallback || !output || !copyButton || !submitButton) return;
 
   const params = new URLSearchParams(location.search);
-  const source = (params.get('from') || 'direct').replace(/[^a-z0-9-]/gi, '').slice(0,45) || 'direct';
+  // Only the public neutral attribution allowlist is admitted to the inquiry payload.
+  const sourceEntries = [...params.entries()].filter(([key]) => key.toLowerCase() === 'from');
+  const rawSource = sourceEntries.length === 1 && sourceEntries[0][0] === 'from' ? sourceEntries[0][1] : null;
+  const ambiguousSource = sourceEntries.length > 0 && rawSource === null;
+  const neutralSources = new Set(["ai-connectors-research","ai-discovery","ai-discovery-es","ai-search-audit","ai-search-visibility","ai-search-visibility-es","art-provenance","business-model-ai-economics","china-star50-ai-correction-2026","cinematic-video-research","claude-for-legal-artifacts-2026","conectores-ia-research-es","connectors-article","connectors-articulo-es","custom-software-bottom","custom-software-hero","custom-software-nav","design-diary-2026","design-diary-es-2026","direct","editorial-web-design-2026","ei-business-case-en","ei-business-case-es","ei-hub-en","ei-hub-es","ei-procurement-en","ei-procurement-es","ei-providers-en","ei-providers-es","ei-readiness-en","ei-readiness-es","enterprise-ai-crm","enterprise-ai-customer-ops","enterprise-ai-en","enterprise-ai-es","enterprise-ai-integration","enterprise-ai-operations","enterprise-ai-solutions","fable-viral-factcheck","four-open-source-design-video-repos-sovtiva-2026","google-genie-4-world-model-2026","google-suncatcher-gemma-4-space-2026","higgsfield-code-first-factcheck","home-business-requirement","home-enterprise-ai","hubspot-readiness-en-2026","hubspot-readiness-es-2026","instagram-api-meta-oficial-automatizacion-segura-2026","instagram-reels-guide","jean-phil-article","journal","journal-ai-automation-consultant","journal-automation-partners","journal-automatizacion-conciliacion-pagos","journal-automatizacion-ia-mexico","journal-automatizar-cotizaciones-whatsapp","journal-enterprise-ai-acceptance-en","journal-enterprise-ai-acceptance-es","journal-motion-design","journal-nav","journal-reading-room","journal-repair-or-rebuild-crm-integration","journal-what-sovtiva-does","microsoft-exchange-outage-2026","minimax-voice","mischief-1-neuron-derived-video-2026","motion-skills-investigation","muse-spark","nvidia-nemotron-3-5-transcribe-2026","open-source-research","opencode-free-models","original-instagram-reels-research-not-seven-viral-prompts-2026","oss-business-signals-2026-es","oss-content-distribution-2026-es","oss-customer-ops-crm-2026-es","oss-production-quality-2026-es","paid-views","paid-views-economics","paid-views-es","partner-match-bottom","partner-match-hero","partner-match-nav","partner-network-bottom","partner-network-nav","partner-network-workflow-review","partner-research","partner-series","portfolio-bottom","portfolio-footer","reddit-google-ai-search-traffic-2026","remotion-reel-editor","remotion-reel-editor-es","research","research-es","sam-altman-ram-cloud-local-ai-2026","seo-automatizacion-mx","seo-web-diseno-mx","seo-whatsapp-crm-en","seo-whatsapp-crm-es","simulon-reality-aware-rendering-2026","siri-ai-ios27","solution-ai","solution-commerce","solution-data","solution-digital","solution-mobile","solution-operations","solution-product","solution-support","solution-systems","solution-talent","solutions-data","solutions-operations","solutions-revenue","sov-jnl-aic-20261106","sov-pbl-20261110-1","sov-pbl-20261110-2","sov-pbl-20261110-3","sov-pbl-20261110-4","sov-pbl-20261110-5","sovtiva-design-diary","sovtiva-design-diary-es","ssemble-es","ssemble-es-article","ssemble-research","tiktok_hub","uncensored-ai-local-vs-cloud-agents-reverse-engineering-2026","video-editor","video-research-series","website-design-research-2026","workflow-lab"]);
+  const source = ambiguousSource ? 'unattributed' : rawSource === null || rawSource === '' ? 'direct' : neutralSources.has(rawSource) && /^[a-z0-9_-]{1,100}$/.test(rawSource) ? rawSource : 'unattributed';
   document.getElementById('review-source').value = source;
-  // Preserve historical campaign attribution; only currently enabled partners receive named inquiries.
-  const partnerMatch = /^partner-(forcoda)-([a-z0-9-]+)$/.exec(source);
-  const partnerNames = { forcoda: 'Forcoda', pureblue: 'Pureblue.ai' };
-  const partnerName = partnerMatch ? partnerNames[partnerMatch[1]] : '';
-  const solutionCode = partnerMatch ? partnerMatch[2] : '';
-  const solutionLabel = solutionCode.replace(/-/g, ' ');
+  // Legacy links remain generic inquiries; never transmit the original provider identifier.
+  const capabilityCodes = new Set(["solution-product","solution-digital","solution-commerce","solution-mobile","solution-systems","solution-ai","solution-data","solution-operations","solution-talent","solution-support"]);
+  const solutionCode = capabilityCodes.has(source) ? source.slice(9) : '';
+  const legacySource = /^partner-[a-z0-9-]+$/i.test(rawSource || '');
+  const displaySource = legacySource ? 'legacy-specialist-inquiry' : source;
+  function restoreInquiryAttribution() {
+    document.getElementById('review-source').value = source;
+    document.getElementById('review-partner').value = '';
+    document.getElementById('review-solution').value = solutionCode;
+  }
+  restoreInquiryAttribution();
   const partnerContext = document.getElementById('review-partner-context');
   // Legacy URLs retain their attribution, not their historical service promises.
   const enterpriseRoute = true;
-  const generalBusinessRoute = source === 'home-business-requirement';
-  const enterpriseSubject = (generalBusinessRoute ? 'Sovtiva enterprise business inquiry | ' : 'Sovtiva enterprise technology inquiry | ') + source;
-  const inquirySubject = partnerMatch ? 'Sovtiva specialist inquiry | ' + partnerName + ' | ' + source : enterpriseSubject;
+  const generalBusinessRoute = source === 'home-business-requirement' || capabilityCodes.has(source) || legacySource;
+  const inquirySubject = (generalBusinessRoute ? 'Sovtiva enterprise business inquiry | ' : 'Sovtiva enterprise technology inquiry | ') + displaySource;
   if (enterpriseRoute) {
     document.getElementById('review-category').value = generalBusinessRoute ? '' : 'Find a technology specialist';
     form.querySelector('input[name="_subject"]').value = inquirySubject;
@@ -29,27 +38,8 @@
     const organization = document.getElementById('review-organization');
     if (organization) { organization.closest('.enterprise-organization').hidden = false; organization.disabled = false; organization.required = true; }
   }
-  if (partnerMatch) {
-    document.getElementById('review-partner').value = partnerName;
-    document.getElementById('review-solution').value = solutionCode;
-    document.getElementById('review-category').value = 'Find a technology specialist';
-    form.querySelector('input[name="_subject"]').value = 'Sovtiva specialist inquiry | ' + partnerName + ' | ' + source;
-    partnerContext.hidden = false;
-  }
   const contact = 'sofia.delgado@sovtiva.com';
   const spanish = () => document.documentElement.lang === 'es';
-  function translatePartnerContext() {
-    if (!partnerMatch) return;
-    document.getElementById('review-partner-kicker').textContent = spanish()
-      ? 'CONSULTA DE ESPECIALISTA / POR MEDIO DE SOVTIVA'
-      : 'SPECIALIST REQUEST / THROUGH SOVTIVA';
-    document.getElementById('review-partner-title').textContent = spanish()
-      ? 'Interés en ' + partnerName + ' · ' + solutionLabel
-      : 'Interested in ' + partnerName + ' · ' + solutionLabel;
-    document.getElementById('review-partner-description').textContent = spanish()
-      ? 'Sovtiva recibe tu solicitud primero, valida el encaje y las condiciones de referido. Solo compartiremos tus datos con el especialista si tú lo autorizas.'
-      : 'Sovtiva receives your request first, checks fit and referral eligibility, and asks your permission before sharing any details with the provider.';
-  }
   function translateEnterpriseContext() {
     if (!enterpriseRoute) return;
     const es = spanish();
@@ -98,8 +88,6 @@
   }
   document.addEventListener('sovtiva:language', translateEnterpriseContext);
   if (enterpriseRoute) translateEnterpriseContext();
-  document.addEventListener('sovtiva:language', translatePartnerContext);
-  if (partnerMatch) translatePartnerContext();
   let prepared = '';
 
   function prepareFallback() {
@@ -113,12 +101,12 @@
       'Hola, Sofía:', '', 'Quisiera evaluar si un especialista independiente puede ayudar con nuestro proyecto empresarial.', '',
       `Nombre: ${name}`, `Correo: ${email}`, ...(enterpriseRoute ? [`Organización: ${organization}`] : []), `Tipo de trabajo: ${category}`, '',
       'Requisitos del proyecto:', task, '',
-      `Origen en el sitio: ${source}`, ...(partnerMatch ? [`Especialista: ${partnerName}`, `Solución solicitada: ${solutionLabel}`] : []), '', '¡Gracias!'
+      `Origen en el sitio: ${displaySource}`, ...(solutionCode ? [`Categoría solicitada: ${solutionCode}`] : []), '', '¡Gracias!'
     ] : [
       'Hi Sofia,', '', 'I would like to assess whether an independent specialist could help with our enterprise project.', '',
       `Name: ${name}`, `Email: ${email}`, ...(enterpriseRoute ? [`Organization: ${organization}`] : []), `Type of work: ${category}`, '',
       'Project requirements:', task, '',
-      `Website source: ${source}`, ...(partnerMatch ? [`Delivery partner: ${partnerName}`, `Requested solution: ${solutionLabel}`] : []), '', 'Thanks!'
+      `Website source: ${displaySource}`, ...(solutionCode ? [`Requested category: ${solutionCode}`] : []), '', 'Thanks!'
     ]).join('\n');
     prepared = `To: ${contact}\nSubject: ${subject}\n\n${body}`;
     output.value = prepared;
@@ -149,13 +137,7 @@
       }
       form.reset();
       // Form reset restores default hidden fields; keep attribution for another request.
-      document.getElementById('review-source').value = source;
-      if (partnerMatch) {
-        document.getElementById('review-partner').value = partnerName;
-        document.getElementById('review-solution').value = solutionCode;
-        document.getElementById('review-category').value = 'Find a technology specialist';
-        form.querySelector('input[name="_subject"]').value = 'Sovtiva specialist inquiry | ' + partnerName + ' | ' + source;
-      }
+      restoreInquiryAttribution();
       if (enterpriseRoute) {
         document.getElementById('review-category').value = generalBusinessRoute ? '' : 'Find a technology specialist';
         form.querySelector('input[name="_subject"]').value = inquirySubject;
@@ -167,14 +149,14 @@
           method: 'formspree',
           form_id: 'ai_review',
           inquiry_source: source,
-          inquiry_type: partnerMatch ? 'partner_referral' : 'enterprise_partner_inquiry'
+          inquiry_type: 'enterprise_partner_inquiry'
         });
       }
     } catch (error) {
       status.className = 'review-status review-status-error';
       status.textContent = spanish()
-        ? `No se pudo enviar. ${error.message || 'Inténtalo de nuevo.'} Puedes usar la opción de correo de abajo.`
-        : `Not sent. ${error.message || 'Please try again.'} You can use the email option below.`;
+        ? 'No se pudo enviar tu consulta. Puedes intentarlo de nuevo o usar la opción de correo de abajo.'
+        : 'Your inquiry could not be sent. You can try again or use the email option below.';
       prepareFallback();
     } finally {
       submitButton.disabled = false;

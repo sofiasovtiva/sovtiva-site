@@ -8,17 +8,17 @@
  const ids=['latest','guides','ai-services','partner-desk'];
  const sections=ids.map(id=>document.getElementById(id)).filter(Boolean);
  const cards=sections.flatMap(section=>Array.from(section.querySelectorAll('.cards .card')).map(card=>({
-  card,group:section.id,text:(card.textContent||'').toLocaleLowerCase(),
-  link:card.querySelector('a[href^="/journal/"]')
+  card,group:section.id,text:((card.textContent||'')+' '+(card.dataset.articleSearch||'')).toLocaleLowerCase(),languages:(card.dataset.articleLanguages||'').split(' '),
+  links:Array.from(card.querySelectorAll('a[href^="/journal/"]')),link:card.querySelector('a[href^="/journal/"]')
  })));
  if(!cards.length)return;
  const buttons=Array.from(tools.querySelectorAll('[data-journal-filter]'));
  const viewButtons=Array.from(tools.querySelectorAll('[data-journal-view]'));
- let active='all',visible=[];
+ const languageButtons=Array.from(tools.querySelectorAll('[data-journal-language]')); let active='all',language='all',visible=[];
  function update(){
   const q=search.value.trim().toLocaleLowerCase();
   visible=cards.filter(item=>{
-   const match=(active==='all'||item.group===active)&&(!q||item.text.includes(q));
+   const match=(active==='all'||item.group===active)&&(language==='all'||item.languages.includes(language))&&(!q||item.text.includes(q));
    item.card.hidden=!match; return match;
   });
   sections.forEach(s=>s.hidden=!visible.some(item=>item.group===s.id));
@@ -30,6 +30,7 @@
   const spanish=(document.documentElement.lang||'en').toLowerCase().startsWith('es');
   const labels=spanish?{all:'Todo',latest:'Recientes',guides:'Guías', 'ai-services':'IA y sistemas','partner-desk':'Partners'}:{all:'Everything',latest:'Latest',guides:'Field guides','ai-services':'AI & systems','partner-desk':'Partner desk'};
   buttons.forEach(b=>{b.textContent=labels[b.dataset.journalFilter]||b.textContent;});
+  languageButtons.forEach(b=>{b.textContent=b.dataset.journalLanguage==='all'?(spanish?'Todos los idiomas':'All languages'):b.dataset.journalLanguage==='en'?'English':'Español';});
   viewButtons.forEach(b=>{b.textContent=spanish?(b.dataset.journalView==='list'?'Lista':'Tarjetas'):(b.dataset.journalView==='list'?'List':'Cards');});
   search.placeholder=spanish?'Busca un tema, idea o tecnología…':'Search a topic, idea or technology…';
   surprise.textContent=spanish?'Sorpréndeme ↗':'Surprise me ↗';
@@ -44,6 +45,7 @@
   buttons.forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
   update();
  }));
+ languageButtons.forEach(b=>b.addEventListener('click',()=>{language=b.dataset.journalLanguage;languageButtons.forEach(other=>other.setAttribute('aria-pressed',String(other===b)));update();}));
  viewButtons.forEach(b=>b.addEventListener('click',()=>{
    const list=b.dataset.journalView==='list';
    document.body.classList.toggle('journal-list-view',list);
@@ -54,7 +56,7 @@
  surprise.addEventListener('click',()=>{
   const hits=visible.filter(item=>item.link);
   if(!hits.length)return;
-  window.location.assign(hits[Math.floor(Math.random()*hits.length)].link.href);
+  const pick=hits[Math.floor(Math.random()*hits.length)];const chosen=language==='all'?pick.link:pick.links.find(a=>{const lang=a.getAttribute('lang');if(lang)return lang===language;return language==='es'?a.pathname.endsWith('/es/'):!a.pathname.endsWith('/es/');});window.location.assign((chosen||pick.link).href);
  });
  update();
 })();

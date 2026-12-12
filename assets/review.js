@@ -19,10 +19,11 @@
   const partnerContext = document.getElementById('review-partner-context');
   // Legacy URLs retain their attribution, not their historical service promises.
   const enterpriseRoute = true;
-  const enterpriseSubject = 'Sovtiva enterprise technology inquiry | ' + source;
+  const generalBusinessRoute = source === 'home-business-requirement';
+  const enterpriseSubject = (generalBusinessRoute ? 'Sovtiva enterprise business inquiry | ' : 'Sovtiva enterprise technology inquiry | ') + source;
   const inquirySubject = partnerMatch ? 'Sovtiva specialist inquiry | ' + partnerName + ' | ' + source : enterpriseSubject;
   if (enterpriseRoute) {
-    document.getElementById('review-category').value = 'Find a technology specialist';
+    document.getElementById('review-category').value = generalBusinessRoute ? '' : 'Find a technology specialist';
     form.querySelector('input[name="_subject"]').value = inquirySubject;
     partnerContext.hidden = false;
     const organization = document.getElementById('review-organization');
@@ -55,8 +56,8 @@
     document.getElementById('review-partner-kicker').textContent = es ? 'PROYECTO EMPRESARIAL / POR MEDIO DE SOVTIVA' : 'ENTERPRISE PROJECT / THROUGH SOVTIVA';
     document.getElementById('review-partner-title').textContent = es ? 'Encuentra al especialista adecuado.' : 'Find the right implementation specialist.';
     document.getElementById('review-partner-description').textContent = es ? 'Sovtiva evalúa el encaje y las condiciones de referido. Los especialistas independientes cotizan, contratan y ejecutan. Solo compartimos tus datos con tu autorización.' : 'Sovtiva assesses fit and referral eligibility. Independent specialists quote, contract and deliver. We share your details only with your permission.';
-    document.getElementById('review-title').textContent = es ? 'Hablemos de tu proyecto empresarial de IA.' : 'Tell us about your enterprise AI project.';
-    document.querySelector('.review-lede').textContent = es ? 'Describe el proceso, los sistemas actuales y el resultado que buscas. Evaluaremos si conviene una presentación a un especialista independiente.' : 'Describe the process, your current systems and the outcome you want. We will assess whether an independent specialist introduction makes sense.';
+    document.getElementById('review-title').textContent = generalBusinessRoute ? (es ? 'Cuéntanos qué necesita tu empresa.' : 'Tell us what your business needs.') : (es ? 'Hablemos de tu proyecto empresarial de IA.' : 'Tell us about your enterprise AI project.');
+    document.querySelector('.review-lede').textContent = generalBusinessRoute ? (es ? 'Describe la necesidad, el resultado esperado y el plazo. Evaluaremos si existe un proveedor independiente adecuado.' : 'Describe the requirement, desired outcome and timing. We will assess whether an independent provider is a suitable fit.') : (es ? 'Describe el proceso, los sistemas actuales y el resultado que buscas. Evaluaremos si conviene una presentación a un especialista independiente.' : 'Describe the process, your current systems and the outcome you want. We will assess whether an independent specialist introduction makes sense.');
     document.querySelector('.review-card h2').textContent = es ? 'Cuéntanos sobre tu proyecto.' : 'Tell us about your project.';
     document.querySelector('.review-intro .review-eyebrow').textContent = es ? 'SOVTIVA / PROYECTOS EMPRESARIALES' : 'SOVTIVA / ENTERPRISE PROJECTS';
     document.querySelector('.review-steps .review-eyebrow').textContent = es ? 'CÓMO FUNCIONA' : 'HOW IT WORKS';
@@ -65,8 +66,16 @@
     document.querySelector('label[for="review-organization"]').textContent = es ? 'Organización' : 'Organization';
     document.getElementById('review-organization').placeholder = es ? 'Nombre de tu empresa' : 'Company name';
     document.querySelector('label[for="review-email"]').textContent = es ? 'Correo empresarial' : 'Business email';
-    document.querySelector('label[for="review-task"]').textContent = es ? '¿Qué proceso quieres mejorar?' : 'Which workflow needs improvement?';
-    document.getElementById('review-task').placeholder = es ? 'Proceso, sistemas, resultado, país y plazo aproximado. No incluyas datos confidenciales.' : 'Process, systems, intended outcome, country and approximate timing. No confidential information.';
+    document.querySelector('label[for="review-task"]').textContent = generalBusinessRoute ? (es ? '¿Qué necesita tu empresa?' : 'What does your business need?') : (es ? '¿Qué proceso quieres mejorar?' : 'Which workflow needs improvement?');
+    document.getElementById('review-task').placeholder = generalBusinessRoute ? (es ? 'Necesidad, resultado, país, presupuesto aproximado y plazo. No incluyas datos confidenciales.' : 'Requirement, desired outcome, country, approximate budget and timing. No confidential information.') : (es ? 'Proceso, sistemas, resultado, país y plazo aproximado. No incluyas datos confidenciales.' : 'Process, systems, intended outcome, country and approximate timing. No confidential information.');
+    if (generalBusinessRoute) {
+      const select = document.getElementById('review-category');
+      const selected = select.value;
+      const options = [['', 'Choose the closest fit', 'Elige la opción más cercana'], ['Enterprise software or technology', 'Software or technology', 'Software o tecnología'], ['Enterprise hiring', 'Hiring or recruitment', 'Contratación de personal'], ['Business services', 'Business services', 'Servicios empresariales'], ['Something else', 'Other business requirement', 'Otra necesidad empresarial']];
+      select.replaceChildren(...options.map(([value,en,sp]) => new Option(es ? sp : en,value)));
+      select.value = options.some(([v])=>v===selected) ? selected : '';
+      document.getElementById('review-partner-title').textContent = es ? 'Encuentra al proveedor adecuado.' : 'Find the right independent provider.';
+    }
     const facts = document.querySelectorAll('.review-facts li');
     [es ? 'La consulta inicial no tiene costo.' : 'There is no charge for the initial inquiry.', es ? 'Los especialistas preparan sus propias propuestas.' : 'Independent specialists provide their own proposals.', es ? 'El encaje depende de los requisitos y la disponibilidad.' : 'Fit depends on project requirements and availability.'].forEach((v,i)=>{ if(facts[i]) facts[i].textContent=v; });
     submitButton.textContent = es ? 'Enviar mi consulta →' : 'Send my project inquiry →';
@@ -148,7 +157,7 @@
         form.querySelector('input[name="_subject"]').value = 'Sovtiva specialist inquiry | ' + partnerName + ' | ' + source;
       }
       if (enterpriseRoute) {
-        document.getElementById('review-category').value = 'Find a technology specialist';
+        document.getElementById('review-category').value = generalBusinessRoute ? '' : 'Find a technology specialist';
         form.querySelector('input[name="_subject"]').value = inquirySubject;
       }
       status.className = 'review-status review-status-success';

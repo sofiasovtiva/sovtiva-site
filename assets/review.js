@@ -29,7 +29,8 @@
   const partnerContext = document.getElementById('review-partner-context');
   // Legacy URLs retain their attribution, not their historical service promises.
   const enterpriseRoute = true;
-  const generalBusinessRoute = source === 'home-business-requirement' || capabilityCodes.has(source) || legacySource;
+  const generalBusinessSources = new Set(['direct','unattributed','home-business-requirement','journal','journal-nav','research','research-es','partner-network-nav','partner-match-nav']);
+  const generalBusinessRoute = generalBusinessSources.has(source) || capabilityCodes.has(source) || legacySource;
   const inquirySubject = (generalBusinessRoute ? 'Sovtiva enterprise business inquiry | ' : 'Sovtiva enterprise technology inquiry | ') + displaySource;
   if (enterpriseRoute) {
     document.getElementById('review-category').value = generalBusinessRoute ? '' : 'Find a technology specialist';
@@ -58,23 +59,24 @@
     document.querySelector('label[for="review-email"]').textContent = es ? 'Correo empresarial' : 'Business email';
     document.querySelector('label[for="review-task"]').textContent = generalBusinessRoute ? (es ? '¿Qué necesita tu empresa?' : 'What does your business need?') : (es ? '¿Qué proceso quieres mejorar?' : 'Which workflow needs improvement?');
     document.getElementById('review-task').placeholder = generalBusinessRoute ? (es ? 'Necesidad, resultado, país, presupuesto aproximado y plazo. No incluyas datos confidenciales.' : 'Requirement, desired outcome, country, approximate budget and timing. No confidential information.') : (es ? 'Proceso, sistemas, resultado, país y plazo aproximado. No incluyas datos confidenciales.' : 'Process, systems, intended outcome, country and approximate timing. No confidential information.');
-    if (generalBusinessRoute) {
+    {
       const select = document.getElementById('review-category');
-      const selected = select.value;
-      const options = [['', 'Choose the closest fit', 'Elige la opción más cercana'], ['Enterprise software or technology', 'Software or technology', 'Software o tecnología'], ['Enterprise hiring', 'Hiring or recruitment', 'Contratación de personal'], ['Business services', 'Business services', 'Servicios empresariales'], ['Something else', 'Other business requirement', 'Otra necesidad empresarial']];
+      const selected = !generalBusinessRoute && !select.querySelector('option[value="Find a technology specialist"]') ? 'Find a technology specialist' : select.value;
+      const options = generalBusinessRoute ? [['', 'Choose the closest fit', 'Elige la opción más cercana'], ['Enterprise software or technology', 'Software or technology', 'Software o tecnología'], ['Enterprise hiring', 'Hiring or recruitment (subject to availability)', 'Contratación de personal (sujeta a disponibilidad)'], ['Business services', 'Business services', 'Servicios empresariales'], ['Something else', 'Other business requirement', 'Otra necesidad empresarial']] : [['','Choose the closest fit','Elige la opción más cercana'],['Reporting and spreadsheets','Reporting and spreadsheets','Informes y hojas de cálculo'],['Copying data between tools','Copying data between tools','Transferencia de datos entre herramientas'],['Emails and follow-ups','Emails and follow-ups','Correos y seguimiento'],['Research and admin work','Research and admin work','Investigación y administración'],['Custom software or app','Custom software or app','Software o aplicación a medida'],['Find a technology specialist','Find a technology specialist','Buscar un especialista tecnológico'],['Something else','Something else','Otra necesidad']];
       select.replaceChildren(...options.map(([value,en,sp]) => new Option(es ? sp : en,value)));
       select.value = options.some(([v])=>v===selected) ? selected : '';
-      document.getElementById('review-partner-title').textContent = es ? 'Encuentra al proveedor adecuado.' : 'Find the right independent provider.';
+      if (generalBusinessRoute) document.getElementById('review-partner-title').textContent = es ? 'Encuentra al proveedor adecuado.' : 'Find the right independent provider.';
     }
+    document.title = es ? 'Consulta empresarial | sovtiva' : 'Enterprise Business Inquiry | sovtiva';
     const facts = document.querySelectorAll('.review-facts li');
     [es ? 'La consulta inicial no tiene costo.' : 'There is no charge for the initial inquiry.', es ? 'Los especialistas preparan sus propias propuestas.' : 'Independent specialists provide their own proposals.', es ? 'El encaje depende de los requisitos y la disponibilidad.' : 'Fit depends on project requirements and availability.'].forEach((v,i)=>{ if(facts[i]) facts[i].textContent=v; });
     submitButton.textContent = es ? 'Enviar mi consulta →' : 'Send my project inquiry →';
     const steps = es ? [
-      ['01 / PROYECTO','Describe el proceso.','Indica qué resultado buscas y qué sistemas intervienen.'],
+      ['01 / PROYECTO',generalBusinessRoute ? 'Describe lo que necesitas.' : 'Describe el proceso.',generalBusinessRoute ? 'Indica el resultado, el plazo y las restricciones relevantes.' : 'Indica qué resultado buscas y qué sistemas intervienen.'],
       ['02 / ENCAJE','Evaluamos los requisitos.','Revisamos si un especialista independiente puede ser adecuado.'],
       ['03 / PRESENTACIÓN','Tú decides.','Con tu permiso, verificamos las condiciones de referido antes de presentar el proyecto.']
     ] : [
-      ['01 / PROJECT','Describe the workflow.','Tell us the outcome and which systems are involved.'],
+      ['01 / PROJECT',generalBusinessRoute ? 'Describe what you need.' : 'Describe the workflow.',generalBusinessRoute ? 'Tell us the outcome, timing and any relevant constraints.' : 'Tell us the outcome and which systems are involved.'],
       ['02 / FIT','We assess requirements.','We evaluate whether a relevant independent specialist may fit.'],
       ['03 / INTRODUCTION','You decide.','With your permission, we confirm referral conditions before introducing the project.']
     ];

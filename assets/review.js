@@ -18,6 +18,7 @@
   // Legacy links remain generic inquiries; never transmit the original provider identifier.
   const capabilityCodes = new Set(["solution-product","solution-digital","solution-commerce","solution-mobile","solution-systems","solution-ai","solution-data","solution-operations","solution-talent","solution-support"]);
   const solutionCode = capabilityCodes.has(source) ? source.slice(9) : '';
+  const suggestedCategory = solutionCode === 'talent' ? 'Enterprise hiring' : solutionCode === 'operations' ? 'Business services' : solutionCode ? 'Enterprise software or technology' : '';
   const legacySource = /^partner-[a-z0-9-]+$/i.test(rawSource || '');
   const displaySource = legacySource ? 'legacy-specialist-inquiry' : source;
   function restoreInquiryAttribution() {
@@ -33,7 +34,7 @@
   const generalBusinessRoute = generalBusinessSources.has(source) || capabilityCodes.has(source) || legacySource;
   const inquirySubject = (generalBusinessRoute ? 'Sovtiva enterprise business inquiry | ' : 'Sovtiva enterprise technology inquiry | ') + displaySource;
   if (enterpriseRoute) {
-    document.getElementById('review-category').value = generalBusinessRoute ? '' : 'Find a technology specialist';
+    document.getElementById('review-category').value = generalBusinessRoute ? suggestedCategory : 'Find a technology specialist';
     form.querySelector('input[name="_subject"]').value = inquirySubject;
     partnerContext.hidden = false;
     const organization = document.getElementById('review-organization');
@@ -141,7 +142,7 @@
       // Form reset restores default hidden fields; keep attribution for another request.
       restoreInquiryAttribution();
       if (enterpriseRoute) {
-        document.getElementById('review-category').value = generalBusinessRoute ? '' : 'Find a technology specialist';
+        document.getElementById('review-category').value = generalBusinessRoute ? suggestedCategory : 'Find a technology specialist';
         form.querySelector('input[name="_subject"]').value = inquirySubject;
       }
       status.className = 'review-status review-status-success';

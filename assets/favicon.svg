@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
-  <title id="title">sovtiva</title>
-  <rect width="64" height="64" rx="12" fill="#091b26"/>
-  <g fill="#b9eaf6">
-    <path d="M7 36.2 56.5 7v5.2L7 41.5z"/>
-    <path d="M7 46.3 48.3 22v5.2L7 51.5z"/>
-    <path d="M14.5 51.7 40 36.7v5.4l-25.5 15z"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title"><title id="title">Sovtiva</title><rect width="64" height="64" rx="12" fill="#111b22"/><g transform="translate(32 32) scale(1.65) rotate(-17) translate(-10.5 -11.5)" fill="#a8dfeb"><rect x="0" y="0" width="21" height="4" rx="2"/><rect x="5.88" y="9.5" width="15.12" height="4" rx="2"/><rect x="11.55" y="19" width="9.45" height="4" rx="2"/></g></svg>

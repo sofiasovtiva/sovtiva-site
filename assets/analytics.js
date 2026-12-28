@@ -112,13 +112,37 @@
       #sovtiva-analytics-yes { color:#fff; background:#383e42; }
       #sovtiva-analytics-no { color:#383e42; background:transparent; }
       #sovtiva-analytics-choice button:focus-visible { outline:3px solid #568fc4; outline-offset:2px; }
-      @media (max-width:600px) { #sovtiva-analytics-choice { bottom:10px; left:10px; right:10px; padding:16px; } }
+      #sovtiva-analytics-choice .brief, #sovtiva-analytics-choice .details-toggle { display:none; }
+      @media (max-width:600px) {
+        #sovtiva-analytics-choice { bottom:10px; left:10px; right:10px; padding:12px; box-sizing:border-box;
+          max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px); overflow:auto; overflow-wrap:anywhere; }
+        #sovtiva-analytics-choice .brief { display:block; margin:0; max-width:none; }
+        #sovtiva-analytics-choice button { min-height:44px; padding:5px 4px; white-space:normal; line-height:16px; }
+        #sovtiva-analytics-choice .details-toggle { display:block; background:transparent; color:#20586a;
+          border:0; text-decoration:underline; margin-bottom:4px; }
+        #sovtiva-analytics-choice .details-toggle[aria-expanded="false"] + div { display:none; }
+        #sovtiva-analytics-choice .actions { display:grid; grid-template-columns:2fr 2fr 1fr; gap:6px; }
+        #sovtiva-analytics-choice .actions button { min-width:0; }
+        #sovtiva-analytics-no { color:#fff; background:#383e42; }
+      }
     `;
     if (!document.getElementById('sovtiva-consent-style')) { style.id = 'sovtiva-consent-style'; document.head.appendChild(style); }
 
     const banner = document.createElement('section');
     banner.id = 'sovtiva-analytics-choice';
     banner.setAttribute('role', 'region');
+    const brief = document.createElement('p');
+    brief.className = 'brief';
+    const details = document.createElement('div');
+    details.id = 'sovtiva-analytics-details';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'details-toggle';
+    toggle.setAttribute('aria-controls', details.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', () => {
+      toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');
+    });
     const title = document.createElement('strong');
     const description = document.createElement('p');
     const privacy = document.createElement('a');
@@ -137,6 +161,10 @@
     no.id = 'sovtiva-analytics-no';
     const translateChoice = () => {
       const spanish = currentLanguage() === 'es';
+      brief.textContent = spanish
+        ? 'Google Analytics es opcional y mide visitas y solicitudes exitosas.'
+        : 'Google Analytics is optional and measures visits and successful inquiries.';
+      toggle.textContent = spanish ? 'Detalles' : 'Details';
       banner.setAttribute('aria-label', spanish ? 'Preferencias de analítica' : 'Analytics preferences');
       title.textContent = spanish ? 'Preferencias de analítica' : 'Analytics preferences';
       description.textContent = spanish
@@ -170,7 +198,8 @@
     close.addEventListener('click', dismiss);
     banner.addEventListener('keydown', e => { if (e.key === 'Escape') dismiss(); });
     actions.append(yes, no, close);
-    banner.append(title, description, privacy, actions);
+    details.append(title, description, privacy);
+    banner.append(brief, toggle, details, actions);
     translateChoice();
     document.addEventListener('sovtiva:language', translateChoice);
     document.body.appendChild(banner);

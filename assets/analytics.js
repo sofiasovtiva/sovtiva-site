@@ -180,7 +180,7 @@
       document.removeEventListener('sovtiva:language', translateChoice);
       banner.remove();
       bannerOpen = false;
-      document.getElementById('sovtiva-analytics-preferences')?.focus();
+      document.getElementById('sovtiva-analytics-preferences')?.focus({ preventScroll: true });
     };
 
     yes.addEventListener('click', () => {

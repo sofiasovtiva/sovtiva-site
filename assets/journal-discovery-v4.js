@@ -5,7 +5,7 @@
  count=document.getElementById('discovery-count'),surprise=document.getElementById('discovery-surprise'),
  empty=document.getElementById('discovery-empty');
  if(!tools||!search||!count||!surprise||!empty)return;
- const ids=['latest','guides','ai-services','partner-desk'];
+ const ids=['videos','latest','guides','ai-services','partner-desk'];
  const sections=ids.map(id=>document.getElementById(id)).filter(Boolean);
  const cards=sections.flatMap(section=>Array.from(section.querySelectorAll('.cards .card')).map(card=>({
   card,group:section.id,text:((card.textContent||'')+' '+(card.dataset.articleSearch||'')).toLocaleLowerCase(),languages:(card.dataset.articleLanguages||'').split(' '),
@@ -15,20 +15,23 @@
  const buttons=Array.from(tools.querySelectorAll('[data-journal-filter]'));
  const viewButtons=Array.from(tools.querySelectorAll('[data-journal-view]'));
  const languageButtons=Array.from(tools.querySelectorAll('[data-journal-language]')); let active='all',language='all',visible=[];
+ const shelf=document.getElementById('videos'),more=document.getElementById('videos-more'); let expanded=false;
  function update(){
   const q=search.value.trim().toLocaleLowerCase();
   visible=cards.filter(item=>{
    const match=(active==='all'||item.group===active)&&(language==='all'||item.languages.includes(language))&&(!q||item.text.includes(q));
    item.card.hidden=!match; return match;
   });
+  if(shelf&&more){const short=!expanded&&active==='all'&&language==='all'&&!q;shelf.classList.toggle('is-short',short);more.hidden=!short;}
   sections.forEach(s=>s.hidden=!visible.some(item=>item.group===s.id));
   count.textContent=(document.documentElement.lang||'en').startsWith('es')?visible.length+(visible.length===1?' artículo para explorar':' artículos para explorar'):visible.length+(visible.length===1?' story':' stories')+' to explore';
   empty.hidden=visible.length!==0;
   surprise.disabled=!visible.some(item=>item.link);
  }
+ if(more)more.addEventListener('click',()=>{expanded=true;const first=Array.from(shelf.querySelectorAll('.card')).find(c=>!c.offsetParent);update();const link=first&&first.querySelector('a:not([tabindex])');if(link)link.focus();});
  const localized=()=>{
   const spanish=(document.documentElement.lang||'en').toLowerCase().startsWith('es');
-  const labels=spanish?{all:'Todo',latest:'Recientes',guides:'Guías', 'ai-services':'IA y sistemas','partner-desk':'Partners'}:{all:'Everything',latest:'Latest',guides:'Field guides','ai-services':'AI & systems','partner-desk':'Partner desk'};
+  const labels=spanish?{all:'Todo',videos:'De nuestros videos',latest:'Recientes',guides:'Guías', 'ai-services':'IA y sistemas','partner-desk':'Partners'}:{all:'Everything',videos:'From our videos',latest:'Latest',guides:'Field guides','ai-services':'AI & systems','partner-desk':'Partner desk'};
   buttons.forEach(b=>{b.textContent=labels[b.dataset.journalFilter]||b.textContent;});
   languageButtons.forEach(b=>{b.textContent=b.dataset.journalLanguage==='all'?(spanish?'Todos los idiomas':'All languages'):b.dataset.journalLanguage==='en'?'English':'Español';});
   viewButtons.forEach(b=>{b.textContent=spanish?(b.dataset.journalView==='list'?'Lista':'Tarjetas'):(b.dataset.journalView==='list'?'List':'Cards');});
